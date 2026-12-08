@@ -1,47 +1,49 @@
+﻿import { Routes, Route, Navigate } from "react-router-dom";
+import "./App.css";
 
-import { Routes, Route } from 'react-router-dom'
-import './App.css'
+import Layout from "./components/Layout";
+import ProdusePage from "./pages/ProdusePage";
+import ProdusDetaliuPage from "./pages/ProdusDetaliuPage";
+import DesprePage from "./pages/DesprePage";
+import NotFoundPage from "./pages/NotFoundPage";
+import CosPage from "./pages/CosPage.jsx";
+import AuthPage from "./pages/AuthPage";
+import { useAuth } from "./context/AuthContext";
 
-// Etapa 8 - Layout comun pentru toate paginile
-import Layout from './components/Layout'
+// Impiedica utilizatorii autentificati sa revina la pagina de autentificare.
+function RuteAutentificare() {
+  const { esteAutentificat } = useAuth();
 
-// Etapa 8 - Paginile aplicatiei
-import ProdusePage from './pages/ProdusePage'
-import ProdusDetaliuPage from './pages/ProdusDetaliuPage'
-import DesprePage from './pages/DesprePage'
-import NotFoundPage from './pages/NotFoundPage'
+  return esteAutentificat
+    ? <Navigate to="/" replace />
+    : <AuthPage />;
+}
 
-// Importa pagina pentru cosul de cumparaturi
-import CosPage from './pages/CosPage.jsx'
-
-// Configurarea rutelor aplicatiei Event Boutique
+// Configurarea rutelor aplicatiei Event Boutique.
 function App() {
   return (
     <Routes>
-      {/* Layout-ul pastreaza bannerul, tema si subsolul */}
       <Route element={<Layout />}>
-
-        {/* Pagina principala cu produsele si formularul */}
+        {/* Catalogul si detaliile produselor sunt publice. */}
         <Route path="/" element={<ProdusePage />} />
+        <Route path="/produse/:id" element={<ProdusDetaliuPage />} />
 
-        {/* Pagina de detalii pentru produsul selectat */}
-        <Route
-          path="/produse/:id"
-          element={<ProdusDetaliuPage />}
-        />
-
-        {/* Pagina cu informatii despre aplicatie */}
-        <Route path="/despre" element={<DesprePage />} />
-
-        {/* Pagina cosului de cumparaturi */}
+        {/* Cosul este disponibil fara cont. */}
         <Route path="/cos" element={<CosPage />} />
 
-        {/* Pagina pentru adrese inexistente */}
-        <Route path="*" element={<NotFoundPage />} />
+        {/* Pagina Despre este publica. */}
+        <Route path="/despre" element={<DesprePage />} />
 
+        {/* Pagina de autentificare si creare cont. */}
+        <Route
+          path="/autentificare"
+          element={<RuteAutentificare />}
+        />
+
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
-  )
+  );
 }
 
-export default App
+export default App;

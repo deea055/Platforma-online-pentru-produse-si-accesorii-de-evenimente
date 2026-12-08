@@ -1,5 +1,6 @@
-
+﻿
 import { Link } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext.jsx'
 import styles from './ProdusCard.module.css'
 
 // Alege fotografia potrivita in functie de categoria produsului.
@@ -38,6 +39,7 @@ function ProdusCard({
 }) {
   // Obtine fotografia asociata categoriei produsului.
   const imagineProdus = obtineImagineProdus(produs)
+  const { esteAutentificat } = useAuth()
 
   return (
     <li
@@ -122,3 +124,4 @@ function ProdusCard({
 }
 
 export default ProdusCard
+

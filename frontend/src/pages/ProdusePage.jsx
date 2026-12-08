@@ -1,5 +1,6 @@
-
+﻿
 import { useState, useEffect } from 'react'
+import { useAuth } from '../context/AuthContext.jsx'
 
 // Componentele existente din Etapa 7
 import ProdusList from '../components/ProdusList'
@@ -18,6 +19,7 @@ import styles from './ProdusePage.module.css'
 
 // Pagina principala cu formularul si lista produselor
 function ProdusePage() {
+  const { esteAutentificat } = useAuth()
   // Produsele sunt incarcate de pe server
   const [produse, setProduse] = useState([])
   const [loading, setLoading] = useState(true)
@@ -195,11 +197,13 @@ function ProdusePage() {
 
   return (
     <>
-      {/* Formularul pentru adaugarea produselor */}
-      <section className={styles.panel}>
-        <h2>Adauga produs</h2>
-        <ProdusForm onAdd={adaugaProdus} />
-      </section>
+      {/* Formularul de administrare este disponibil doar dupa autentificare. */}
+      {esteAutentificat && (
+        <section className={styles.panel}>
+          <h2>Adauga produs</h2>
+          <ProdusForm onAdd={adaugaProdus} />
+        </section>
+      )}
 
       {/* Lista produselor */}
       <section className={styles.panel}>
@@ -258,3 +262,4 @@ function ProdusePage() {
 }
 
 export default ProdusePage
+

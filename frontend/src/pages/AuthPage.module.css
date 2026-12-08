@@ -1,0 +1,184 @@
+﻿.authPage {
+  width: 100%;
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.authCard {
+  background: #fffafb;
+  border: 1px solid #efd0d9;
+  border-radius: 24px;
+  padding: 35px 40px;
+  box-shadow: 0 8px 25px rgba(145, 70, 95, 0.12);
+  text-align: center;
+}
+
+.decoratie {
+  color: #b66c84;
+  font-size: 42px;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.authCard h2 {
+  color: #713b4c;
+  font-family: Georgia, serif;
+  font-size: 32px;
+  margin: 0 0 10px;
+}
+
+.descriere {
+  color: #98717e;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px;
+  margin: 0 0 25px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  text-align: left;
+}
+
+.camp {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.camp label {
+  color: #713b4c;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.camp input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 15px;
+  border: 1px solid #dfb4c0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #4b2631;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.camp input:focus {
+  border-color: #b66c84;
+  box-shadow: 0 0 0 3px rgba(182, 108, 132, 0.14);
+}
+
+.submitButton {
+  width: 100%;
+  padding: 14px 20px;
+  margin-top: 5px;
+  border: 1px solid #c47e94;
+  border-radius: 30px;
+  background: #e9b9c8;
+  color: #653344;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 23px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.submitButton:hover:not(:disabled) {
+  background: #dda1b4;
+  transform: translateY(-2px);
+}
+
+.submitButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.eroare {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #e4a5a5;
+  border-radius: 10px;
+  background: #fff0f0;
+  color: #a52e38;
+  font-size: 14px;
+}
+
+.mesaj {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #edf8ef;
+  color: #28643a;
+  font-size: 14px;
+}
+
+.schimbareMod {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 24px;
+  color: #805c68;
+  font-size: 15px;
+}
+
+.schimbareMod button {
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: #a34f6c;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.schimbareMod button:hover {
+  color: #713b4c;
+}
+
+@media (max-width: 600px) {
+  .authPage {
+    padding: 10px;
+  }
+
+  .authCard {
+    padding: 28px 20px;
+  }
+
+  .authCard h2 {
+    font-size: 27px;
+  }
+}
+
+:global(.dark-mode) .authCard {
+  background: #382936;
+  border-color: #76566a;
+}
+
+:global(.dark-mode) .authCard h2,
+:global(.dark-mode) .camp label {
+  color: #f5dce5;
+}
+
+:global(.dark-mode) .descriere,
+:global(.dark-mode) .schimbareMod {
+  color: #e1c5d0;
+}
+
+:global(.dark-mode) .camp input {
+  background: #493747;
+  border-color: #89677b;
+  color: #fff0f4;
+}
+
+:global(.dark-mode) .schimbareMod button {
+  color: #f0b5ca;
+}

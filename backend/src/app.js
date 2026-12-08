@@ -1,8 +1,8 @@
-
-import express from "express";
+﻿import express from "express";
 import cors from "cors";
 import produseRouter from "./routes/produse.js";
 import categoriiRouter from "./routes/categorii.js";
+import authRouter from "./routes/auth.js";
 
 // Cream aplicatia Express.
 const app = express();
@@ -22,10 +22,11 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-// Conectam rutele pentru produse.
-app.use("/produse", produseRouter);
+// Rutele pentru inregistrare si autentificare.
+app.use("/auth", authRouter);
 
-// Conectam ruta pentru categorii.
+// Rutele existente pentru produse si categorii.
+app.use("/produse", produseRouter);
 app.use("/categorii", categoriiRouter);
 
 // Raspuns pentru rutele care nu exista.
@@ -39,21 +40,18 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   console.error(err);
 
-  // Tratarea erorilor de cheie straina.
   if (err.code === "ER_NO_REFERENCED_ROW_2") {
     return res.status(400).json({
       error: "Referinta catre o categorie sau un utilizator invalid."
     });
   }
 
-  // Tratarea stergerii unei inregistrari deja utilizate.
   if (err.code === "ER_ROW_IS_REFERENCED_2") {
     return res.status(409).json({
       error: "Inregistrarea nu poate fi stearsa deoarece este utilizata."
     });
   }
 
-  // Tratarea inregistrarilor duplicate.
   if (err.code === "ER_DUP_ENTRY") {
     return res.status(409).json({
       error: "Aceasta inregistrare exista deja."

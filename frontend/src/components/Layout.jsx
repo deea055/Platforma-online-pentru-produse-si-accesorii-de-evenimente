@@ -1,40 +1,64 @@
+﻿import { useState, useEffect } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import styles from "./Layout.module.css";
+import { useAuth } from "../context/AuthContext";
 
-import { useState, useEffect } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
-import styles from './Layout.module.css'
-
-// Layout-ul comun pentru toate paginile Event Boutique
+// Layout-ul comun pentru toate paginile Event Boutique.
 function Layout() {
-  // Etapa 5 - Pastreaza schimbarea temei
-  const [darkMode, setDarkMode] = useState(false)
+  const [darkMode, setDarkMode] = useState(false);
+  const { utilizator, esteAutentificat, deconectare } = useAuth();
+  const navigate = useNavigate();
 
-  // Aplica tema luminoasa sau intunecata
+  // Aplica tema luminoasa sau intunecata.
   useEffect(() => {
     document.documentElement.setAttribute(
-      'data-theme',
-      darkMode ? 'dark' : 'light'
-    )
-  }, [darkMode])
+      "data-theme",
+      darkMode ? "dark" : "light"
+    );
+  }, [darkMode]);
+
+  // Deconecteaza utilizatorul si il trimite la autentificare.
+  function gestioneazaDeconectarea() {
+    deconectare();
+    navigate("/autentificare", { replace: true });
+  }
 
   return (
-    <div className={darkMode ? 'dark-mode' : 'light-mode'}>
-
-      {/* Bannerul original Event Boutique */}
+    <div className={darkMode ? "dark-mode" : "light-mode"}>
       <header className={styles.header}>
         <div className={styles.headerContent}>
-
-          {/* Butonul pentru schimbarea temei */}
           <button
             type="button"
             className={styles.themeToggle}
             onClick={() => setDarkMode((modAnterior) => !modAnterior)}
             aria-pressed={darkMode}
           >
-            {darkMode ? '☀️ Mod luminos' : '🌙 Mod intunecat'}
+            {darkMode ? "☀️ Mod luminos" : "🌙 Mod intunecat"}
           </button>
 
-          {/* Butonul cosului de cumparaturi */}
-          <NavLink
+          {esteAutentificat ? (
+            <div className={styles.authControls}>
+              <span className={styles.userGreeting}>
+                Buna, {utilizator?.nume}
+              </span>
+              <button
+                type="button"
+                className={styles.authButton}
+                onClick={gestioneazaDeconectarea}
+              >
+                Deconectare
+              </button>
+            </div>
+          ) : (
+            <NavLink
+              to="/autentificare"
+              className={styles.authButton}
+            >
+              Autentificare
+            </NavLink>
+          )}
+
+                    <NavLink
             to="/cos"
             className={styles.cartButton}
             aria-label="Deschide cosul de cumparaturi"
@@ -43,8 +67,7 @@ function Layout() {
             <span>Cosul meu</span>
           </NavLink>
 
-          {/* Simbolul original */}
-          <div className={styles.headerSymbol}>♡♡</div>
+          <div className={styles.headerSymbol}>♡</div>
 
           <h1>Event Boutique</h1>
 
@@ -52,7 +75,6 @@ function Layout() {
             PRODUSE SI ACCESORII PENTRU MOMENTE SPECIALE
           </p>
 
-          {/* Etapa 8 - Navigare fara reincarcarea paginii */}
           <nav className={styles.nav} data-testid="nav">
             <NavLink
               to="/"
@@ -77,22 +99,19 @@ function Layout() {
               Despre
             </NavLink>
           </nav>
-
         </div>
       </header>
 
-      {/* React Router afiseaza pagina selectata */}
       <main className={styles.container}>
         <Outlet />
       </main>
 
-      {/* Subsolul original al aplicatiei */}
       <footer className={styles.footer}>
         Proiect Tehnologii Web - Event Boutique
       </footer>
-
     </div>
-  )
+  );
 }
 
-export default Layout
+export default Layout;
+

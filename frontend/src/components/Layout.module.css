@@ -276,3 +276,105 @@
   }
 }
 
+
+/* Zona de autentificare din banner. */
+.authControls {
+  position: absolute;
+  top: 95px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  z-index: 10;
+}
+
+.authButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border: 1px solid #d992a9;
+  border-radius: 30px;
+  background: #fff7fa;
+  color: #713b4c;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(120, 50, 75, 0.12);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.authButton:hover {
+  background: #f9dce6;
+  color: #713b4c;
+  transform: translateY(-2px);
+}
+
+.userGreeting {
+  color: #713b4c;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+:global(.dark-mode) .authButton {
+  background: #65475a;
+  color: #ffffff;
+  border-color: #b98c9e;
+}
+
+:global(.dark-mode) .authButton:hover {
+  background: #805a70;
+}
+
+:global(.dark-mode) .userGreeting {
+  color: #fff0f4;
+}
+
+@media (max-width: 700px) {
+  .authControls {
+    position: static;
+    justify-content: center;
+    margin: 10px auto;
+  }
+}
+
+/* Asezarea paginii de autentificare pe o singura coloana. */
+.container:has(:global(.auth-page-layout)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 700px;
+}
+
+/* Pozitionarea butonului pentru utilizatorii neautentificati. */
+.headerContent > .authButton {
+  position: absolute;
+  top: 95px;
+  right: 24px;
+}
+
+@media (max-width: 700px) {
+  .headerContent > .authButton {
+    top: 95px;
+    right: 10px;
+  }
+}
+
+/* Etapa 11 - Cosul este vizibil si separat de mesajul de intampinare. */
+.cartButton {
+  top: 155px !important;
+  right: 24px !important;
+  z-index: 12;
+}
+
+@media (max-width: 700px) {
+  .cartButton {
+    top: 145px !important;
+    right: 10px !important;
+  }
+}

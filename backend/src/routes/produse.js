@@ -1,9 +1,11 @@
-
-import { Router } from "express";
+﻿import { Router } from "express";
 import { db } from "../db.js";
 import { parseId, valideazaProdus } from "../validation.js";
+import { verificaAutentificarea } from "../middleware/auth.js";
 
 const router = Router();
+
+// Citirea produselor este publica. Modificarile necesita autentificare.
 
 // Interogare comuna pentru produse, impreuna cu numele categoriei.
 const SELECT_PRODUSE = `
@@ -26,11 +28,10 @@ async function gasesteCategorie(tip) {
   return categorii[0]?.id ?? null;
 }
 
-// GET /produse
-// Returneaza toate produsele salvate in MariaDB.
+// GET /produse - afiseaza toate produsele din catalog, fara autentificare.
 router.get("/", async (req, res, next) => {
   try {
-    const [produse] = await db.query(
+    const [produse] = await db.execute(
       `${SELECT_PRODUSE} ORDER BY p.id`
     );
 
@@ -40,8 +41,7 @@ router.get("/", async (req, res, next) => {
   }
 });
 
-// GET /produse/:id
-// Returneaza un produs identificat prin ID.
+// GET /produse/:id - afiseaza detaliile unui produs, fara autentificare.
 router.get("/:id", async (req, res, next) => {
   try {
     const id = parseId(req.params.id);
@@ -67,9 +67,8 @@ router.get("/:id", async (req, res, next) => {
   }
 });
 
-// POST /produse
-// Valideaza datele si adauga produsul in MariaDB.
-router.post("/", async (req, res, next) => {
+// POST /produse - adauga produs pentru utilizatorul autentificat.
+router.post("/", verificaAutentificarea, async (req, res, next) => {
   try {
     const { erori, date } = valideazaProdus(req.body ?? {});
 
@@ -91,12 +90,12 @@ router.post("/", async (req, res, next) => {
       `INSERT INTO produse
         (user_id, categorie_id, nume, indisponibil)
        VALUES (?, ?, ?, ?)`,
-      [1, categorieId, date.nume, date.indisponibil]
+      [req.utilizator.id, categorieId, date.nume, date.indisponibil]
     );
 
     const [produse] = await db.execute(
-      `${SELECT_PRODUSE} WHERE p.id = ?`,
-      [rezultat.insertId]
+      `${SELECT_PRODUSE} WHERE p.id = ? AND p.user_id = ?`,
+      [rezultat.insertId, req.utilizator.id]
     );
 
     res.status(201).json(produse[0]);
@@ -105,9 +104,8 @@ router.post("/", async (req, res, next) => {
   }
 });
 
-// PATCH /produse/:id
-// Modifica doar campurile trimise de frontend.
-router.patch("/:id", async (req, res, next) => {
+// PATCH /produse/:id - modifica doar un produs propriu.
+router.patch("/:id", verificaAutentificarea, async (req, res, next) => {
   try {
     const id = parseId(req.params.id);
 
@@ -116,8 +114,8 @@ router.patch("/:id", async (req, res, next) => {
     }
 
     const [existente] = await db.execute(
-      "SELECT id FROM produse WHERE id = ?",
-      [id]
+      "SELECT id FROM produse WHERE id = ? AND user_id = ?",
+      [id, req.utilizator.id]
     );
 
     if (existente.length === 0) {
@@ -164,10 +162,10 @@ router.patch("/:id", async (req, res, next) => {
     }
 
     if (campuri.length > 0) {
-      valori.push(id);
+      valori.push(id, req.utilizator.id);
 
       await db.execute(
-        `UPDATE produse SET ${campuri.join(", ")} WHERE id = ?`,
+        `UPDATE produse SET ${campuri.join(", ")} WHERE id = ? AND user_id = ?`,
         valori
       );
     }
@@ -183,9 +181,8 @@ router.patch("/:id", async (req, res, next) => {
   }
 });
 
-// DELETE /produse/:id
-// Sterge produsul identificat prin ID.
-router.delete("/:id", async (req, res, next) => {
+// DELETE /produse/:id - sterge doar un produs propriu.
+router.delete("/:id", verificaAutentificarea, async (req, res, next) => {
   try {
     const id = parseId(req.params.id);
 
@@ -194,8 +191,8 @@ router.delete("/:id", async (req, res, next) => {
     }
 
     const [rezultat] = await db.execute(
-      "DELETE FROM produse WHERE id = ?",
-      [id]
+      "DELETE FROM produse WHERE id = ? AND user_id = ?",
+      [id, req.utilizator.id]
     );
 
     if (rezultat.affectedRows === 0) {
@@ -211,3 +208,4 @@ router.delete("/:id", async (req, res, next) => {
 });
 
 export default router;
+
