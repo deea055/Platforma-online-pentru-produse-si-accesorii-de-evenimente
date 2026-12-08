@@ -33,9 +33,7 @@ function Layout() {
             {darkMode ? '☀️ Mod luminos' : '🌙 Mod intunecat'}
           </button>
 
-          {/* Butonul cosului de cumparaturi.
-              Este pozitionat sub butonul pentru tema.
-              La apasare deschide pagina /cos. */}
+          {/* Butonul cosului de cumparaturi */}
           <NavLink
             to="/cos"
             className={styles.cartButton}

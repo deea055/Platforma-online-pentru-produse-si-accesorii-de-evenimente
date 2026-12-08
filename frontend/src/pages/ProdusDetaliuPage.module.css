@@ -199,3 +199,108 @@
     border-radius: 12px;
   }
 }
+
+
+
+/* Etapa 10 - Formularul de editare a produsului */
+
+.editForm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 500px;
+  margin: 25px auto;
+  padding: 25px;
+  background: #fff9fa;
+  border: 1px solid #efd7dd;
+  border-radius: 16px;
+  box-shadow: 0 5px 18px rgba(116, 61, 80, 0.10);
+  box-sizing: border-box;
+}
+
+.editForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 22px;
+  font-style: italic;
+  color: #713b4c;
+}
+
+.editForm input,
+.editForm select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d9b8c2;
+  border-radius: 9px;
+  background: white;
+  color: #713b4c;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 19px;
+  box-sizing: border-box;
+}
+
+.editButton,
+.cancelButton {
+  margin: 10px 6px;
+  padding: 12px 25px;
+  border-radius: 30px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 21px;
+  font-style: italic;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.editButton {
+  background: #c47f94;
+  color: white;
+  border: 1px solid #c47f94;
+}
+
+.editButton:hover {
+  background: #ad687e;
+  transform: translateY(-2px);
+}
+
+.cancelButton {
+  background: white;
+  color: #713b4c;
+  border: 1px solid #d992a9;
+}
+
+.cancelButton:hover {
+  background: #f4ccd9;
+  transform: translateY(-2px);
+}
+
+.editButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+:global(.dark-mode) .editForm {
+  background: #34252c;
+  border-color: #76505e;
+}
+
+:global(.dark-mode) .editForm label {
+  color: #f8e9ee;
+}
+
+@media (max-width: 600px) {
+  .editForm {
+    padding: 18px;
+  }
+
+  .editButton,
+  .cancelButton {
+    font-size: 18px;
+  }
+}

@@ -51,3 +51,8 @@ export function deleteProdus(id) {
     method: "DELETE",
   });
 }
+
+// Etapa 10 - Citirea tuturor categoriilor din MariaDB
+export function fetchCategorii() {
+  return request("/categorii");
+}

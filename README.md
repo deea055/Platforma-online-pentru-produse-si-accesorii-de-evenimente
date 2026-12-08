@@ -554,3 +554,83 @@ S8-R9	Etapa 8 publicata pe GitHub	Istoricul commiturilor	Se verifica dupa realiz
 Stadiul proiectului
 - [x] Etapa 8 – Implementare, verificare manuala si build
 - [x] Etapa 8 – Jurnal AI si public
+
+## Etapa 10 – Persistenta si CRUD complet (MariaDB)
+
+### Obiectiv
+Implementarea persistentei datelor folosind MariaDB, Docker Compose si backendul Node.js cu Express.
+
+### Tehnologii
+- MariaDB 11.4
+- Docker si Docker Compose
+- Node.js si Express
+- mysql2/promise
+- dotenv
+- React
+
+### Structura bazei de date
+Baza de date `event_boutique` contine trei tabele:
+- `users` – utilizatori;
+- `categorii` – categoriile produselor;
+- `produse` – produsele platformei.
+
+Tabelele folosesc chei primare si chei straine pentru definirea relatiilor.
+
+### Pornirea proiectului
+
+1. Se copiaza `.env.example` in `.env` si se completeaza valorile locale.
+2. Se copiaza `backend/.env.example` in `backend/.env` si se completeaza configuratia conexiunii.
+3. Din directorul principal al proiectului se porneste baza de date:
+
+```bash
+docker compose up -d
+```
+
+4. Din directorul `backend` se porneste serverul:
+
+```bash
+npm install
+npm run dev
+```
+
+5. Din directorul `frontend` se porneste aplicatia React:
+
+```bash
+npm install
+npm run dev
+```
+
+### Functionalitati implementate
+- Listarea produselor din MariaDB.
+- Afisarea detaliilor unui produs.
+- Adaugarea produselor.
+- Editarea produselor.
+- Stergerea produselor.
+- Incarcarea categoriilor din baza de date.
+- Validarea datelor in backend.
+- Utilizarea interogarilor SQL parametrizate.
+- Persistenta datelor dupa repornirea serverului si a containerului MariaDB.
+
+### Verificari
+| Cerinta | Rezultat |
+|---|---|
+| Conectare backend – MariaDB | Verificata |
+| Operatii CRUD | Verificate |
+| Incarcare categorii | Verificata |
+| Interogari parametrizate | Verificate |
+| Fisiere `.env` ignorate de Git | Verificat |
+| Persistenta dupa repornirea containerului | Verificata |
+
+### Oprirea bazei de date
+
+```bash
+docker compose down
+```
+
+Pentru resetarea completa a bazei de date si stergerea volumului persistent:
+
+```bash
+docker compose down -v
+```
+
+**Atentie:** comanda `docker compose down -v` sterge datele salvate in volumul bazei de date.

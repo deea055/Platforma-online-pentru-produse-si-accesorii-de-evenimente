@@ -1,88 +1,134 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import styles from "./ProdusForm.module.css";
 
-// Etapa 8 - Importa constantele comune ale aplicatiei
-import { TIPURI, NUME_MAX, TIP_INITIAL } from "../constants.js";
+import { NUME_MAX, TIP_INITIAL } from "../constants.js";
+import { fetchCategorii } from "../api.js";
 
-export default function ProdusForm({ onAdd }) {
-  // Retine numele introdus in formular
-  const [nume, setNume] = useState("");
+export default function ProdusForm({
+  onAdd,
+  produsEditare = null,
+  onUpdate,
+  onCancel,
+}) {
+  // Retine datele introduse in formular.
+  const [nume, setNume] = useState(produsEditare?.nume || "");
+  const [tip, setTip] = useState(produsEditare?.tip || TIP_INITIAL);
 
-  // Retine tipul de produs selectat
-  const [tip, setTip] = useState(TIP_INITIAL);
+  // Retine categoriile disponibile din MariaDB.
+  const [categorii, setCategorii] = useState([]);
 
-  // Retine mesajul de eroare
+  // Retine starea formularului.
   const [eroare, setEroare] = useState("");
-
-  // Verifica daca produsul este in curs de salvare
   const [trimite, setTrimite] = useState(false);
+  const [incarcaCategorii, setIncarcaCategorii] = useState(true);
 
-  // Verifica daca datele introduse sunt corecte
+  // Verifica daca formularul este folosit pentru editare.
+  const esteEditare = Boolean(produsEditare);
+
+  // Incarca categoriile din baza de date.
+  useEffect(() => {
+    let ignore = false;
+
+    async function incarcaDate() {
+      try {
+        const date = await fetchCategorii();
+
+        if (!ignore) {
+          setCategorii(date);
+
+          if (!produsEditare) {
+            const categorieInitiala = date.find(
+              (categorie) => categorie.nume === TIP_INITIAL
+            );
+
+            setTip(categorieInitiala?.nume || date[0]?.nume || "");
+          }
+        }
+      } catch {
+        if (!ignore) {
+          setEroare("Categoriile nu au putut fi incarcate.");
+        }
+      } finally {
+        if (!ignore) {
+          setIncarcaCategorii(false);
+        }
+      }
+    }
+
+    incarcaDate();
+
+    return () => {
+      ignore = true;
+    };
+  }, [produsEditare]);
+
+  // Actualizeaza campurile cand se schimba produsul editat.
+  useEffect(() => {
+    setNume(produsEditare?.nume || "");
+    setTip(produsEditare?.tip || TIP_INITIAL);
+    setEroare("");
+  }, [produsEditare]);
+
+  // Verifica datele introduse.
   function valideaza() {
     const numeCurat = nume.trim();
 
-    // Nu permite adaugarea unui produs fara nume
     if (numeCurat === "") {
       return "Numele produsului este obligatoriu.";
     }
 
-    // Verifica lungimea numelui
     if (numeCurat.length > NUME_MAX) {
       return `Numele poate avea maximum ${NUME_MAX} de caractere.`;
     }
 
-    // Verifica daca tipul selectat este valid
-    if (!TIPURI.includes(tip)) {
-      return "Selecteaza un tip valid.";
+    if (!categorii.some((categorie) => categorie.nume === tip)) {
+      return "Selecteaza o categorie valida.";
     }
 
-    // Daca datele sunt corecte, nu exista eroare
     return "";
   }
 
-  // Se executa atunci cand apasam butonul Adauga produs
+  // Salveaza produsul nou sau modificarile produsului existent.
   async function handleSubmit(e) {
-    // Impiedica reincarcarea paginii
     e.preventDefault();
 
-    // Impiedica trimiterea de doua ori
-    if (trimite) return;
+    if (trimite || incarcaCategorii) return;
 
-    // Verifica datele introduse
     const mesaj = valideaza();
 
-    // Afiseaza eroarea daca datele nu sunt corecte
     if (mesaj) {
       setEroare(mesaj);
       return;
     }
 
-    // Sterge eroarea veche si incepe salvarea
     setEroare("");
     setTrimite(true);
 
     try {
-      // Trimite produsul catre server pentru salvare
-      await onAdd({
+      const dateProdus = {
         nume: nume.trim(),
         tip,
-        indisponibil: false,
-      });
+      };
 
-      // Goleste formularul doar daca salvarea a reusit
-      setNume("");
-      setTip(TIP_INITIAL);
+      if (esteEditare) {
+        await onUpdate(dateProdus);
+      } else {
+        await onAdd({
+          ...dateProdus,
+          indisponibil: false,
+        });
+
+        setNume("");
+        setTip(TIP_INITIAL);
+      }
     } catch (err) {
-      // Afiseaza eroarea daca salvarea nu a reusit
       setEroare(err.message);
     } finally {
-      // Activeaza din nou butonul
       setTrimite(false);
     }
   }
 
-  // Afiseaza formularul pentru adaugarea produselor
   return (
     <form
       className={styles.form}
@@ -90,7 +136,7 @@ export default function ProdusForm({ onAdd }) {
       noValidate
       data-testid="form"
     >
-      {/* Campul pentru numele produsului */}
+      {/* Campul pentru numele produsului. */}
       <label>
         Nume produs
         <input
@@ -98,42 +144,61 @@ export default function ProdusForm({ onAdd }) {
           value={nume}
           onChange={(e) => setNume(e.target.value)}
           placeholder="Ex: Invitatie de nunta"
+          maxLength={NUME_MAX}
           aria-invalid={Boolean(eroare)}
           data-testid="form-title"
         />
       </label>
 
-      {/* Lista pentru selectarea tipului de produs */}
+      {/* Selectarea categoriei din MariaDB. */}
       <label>
         Tip produs
         <select
           value={tip}
           onChange={(e) => setTip(e.target.value)}
+          disabled={incarcaCategorii || categorii.length === 0}
           data-testid="form-tip"
         >
-          {TIPURI.map((valoare) => (
-            <option key={valoare} value={valoare}>
-              {valoare}
+          {categorii.map((categorie) => (
+            <option key={categorie.id} value={categorie.nume}>
+              {categorie.nume}
             </option>
           ))}
         </select>
       </label>
 
-      {/* Afiseaza mesajul daca exista o eroare */}
+      {/* Afiseaza eventualele erori. */}
       {eroare && (
         <p className="error" data-testid="form-error">
           {eroare}
         </p>
       )}
 
-      {/* Butonul este dezactivat in timpul salvarii */}
+      {/* Butonul principal al formularului. */}
       <button
         type="submit"
-        disabled={trimite}
+        disabled={trimite || incarcaCategorii || categorii.length === 0}
         data-testid="form-submit"
       >
-        {trimite ? "Se salveaza..." : "Adauga produs"}
+        {incarcaCategorii
+          ? "Se incarca..."
+          : trimite
+            ? "Se salveaza..."
+            : esteEditare
+              ? "Salveaza modificarile"
+              : "Adauga produs"}
       </button>
+
+      {/* Butonul de anulare apare numai la editare. */}
+      {esteEditare && (
+        <button
+          type="button"
+          onClick={onCancel}
+          disabled={trimite}
+        >
+          Anuleaza
+        </button>
+      )}
     </form>
   );
 }
